@@ -1,0 +1,163 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-center" style="padding-top: 30px; padding-bottom: 30px;">
+    <div class="card p-4 shadow-lg" style="width: 100%; max-width: 500px; border-radius: 10px;">
+        <div class="text-center mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="#007bff" class="bi bi-person-plus-fill mb-2" viewBox="0 0 16 16"><path d="M1 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/><path fill-rule="evenodd" d="M13.5 10a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h1.5v-1.5a.5.5 0 0 1 .5-.5"/></svg>
+            <h4 class="fw-bold">Join ClaimConnect</h4>
+            <p class="text-muted">Create your account to get started</p>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %}" role="alert">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post" class="needs-validation" novalidate>
+            {% csrf_token %}
+
+            <!-- Username -->
+            <div class="mb-3">
+                <label for="{{ form.username.id_for_label }}" class="form-label">@ Username *</label>
+                <input type="text" class="form-control p-3 {% if form.username.errors %}is-invalid{% endif %}" 
+                       id="{{ form.username.id_for_label }}" 
+                       name="{{ form.username.name }}" 
+                       value="{{ form.username.value|default_if_none:'' }}" required>
+                {% for error in form.username.errors %}
+                    <div class="invalid-feedback">{{ error }}</div>
+                {% endfor %}
+            </div>
+            
+            <!-- Email -->
+            <div class="mb-3">
+                <label for="{{ form.email.id_for_label }}" class="form-label">✉️ Email *</label>
+                <input type="email" class="form-control p-3 {% if form.email.errors %}is-invalid{% endif %}" 
+                       id="{{ form.email.id_for_label }}" 
+                       name="{{ form.email.name }}" 
+                       value="{{ form.email.value|default_if_none:'' }}" required>
+                {% for error in form.email.errors %}
+                    <div class="invalid-feedback">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <!-- Password -->
+            <div class="mb-3">
+                <label for="{{ form.password.id_for_label }}" class="form-label">🔒 Password *</label>
+                <input type="password" class="form-control p-3 {% if form.password.errors %}is-invalid{% endif %}" 
+                       id="{{ form.password.id_for_label }}" 
+                       name="{{ form.password.name }}" required>
+                {% for error in form.password.errors %}
+                    <div class="invalid-feedback">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <!-- Full Name -->
+            <div class="mb-3">
+                <label for="{{ form.full_name.id_for_label }}" class="form-label">👤 Full Name *</label>
+                <input type="text" class="form-control p-3 {% if form.full_name.errors %}is-invalid{% endif %}" 
+                       id="{{ form.full_name.id_for_label }}" 
+                       name="{{ form.full_name.name }}" 
+                       value="{{ form.full_name.value|default_if_none:'' }}" required>
+                {% for error in form.full_name.errors %}
+                    <div class="invalid-feedback">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <!-- Phone Number -->
+            <div class="mb-3">
+                <label for="{{ form.phone_number.id_for_label }}" class="form-label">📞 Phone Number *</label>
+                <input type="text" class="form-control p-3 {% if form.phone_number.errors %}is-invalid{% endif %}" 
+                       id="{{ form.phone_number.id_for_label }}" 
+                       name="{{ form.phone_number.name }}" 
+                       value="{{ form.phone_number.value|default_if_none:'' }}" required>
+                {% for error in form.phone_number.errors %}
+                    <div class="invalid-feedback">{{ error }}</div>
+                {% endfor %}
+            </div>
+            
+            <!-- College/Institution -->
+            <div class="mb-4">
+                <label for="{{ form.college_institution.id_for_label }}" class="form-label">🏛️ College/Institution *</label>
+                <input type="text" class="form-control p-3 {% if form.college_institution.errors %}is-invalid{% endif %}" 
+                       id="{{ form.college_institution.id_for_label }}" 
+                       name="{{ form.college_institution.name }}" 
+                       value="{{ form.college_institution.value|default_if_none:'' }}" required>
+                {% for error in form.college_institution.errors %}
+                    <div class="invalid-feedback">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 gradient-bg border-0 p-2 fw-bold">Register</button>
+        </form>
+
+        <div class="text-center mt-3">
+            <a href="{% url 'login' %}" class="text-muted text-decoration-none">Already have an account? Sign In</a>
+        </div>
+    </div>
+</div>
+
+<!-- Inline JS for real-time validation -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form.needs-validation');
+    const inputs = form.querySelectorAll('input[required]');
+
+    // Validate field only on blur
+    inputs.forEach(input => {
+        input.addEventListener('blur', () => {
+            if (input.type === 'email') {
+                // Custom check for edu.in email
+                if (input.value && !input.value.endsWith('.edu.in')) {
+                    input.setCustomValidity("Email must end with .edu.in");
+                } else {
+                    input.setCustomValidity('');
+                }
+            }
+
+            if (input.checkValidity()) {
+                input.classList.remove('is-invalid');
+                input.classList.add('is-valid');
+            } else {
+                input.classList.remove('is-valid');
+                input.classList.add('is-invalid');
+            }
+        });
+
+        // Remove red/green classes while typing
+        input.addEventListener('input', () => {
+            input.classList.remove('is-invalid', 'is-valid');
+        });
+    });
+
+    // On form submit, validate all fields
+    form.addEventListener('submit', function(event) {
+        let valid = true;
+        inputs.forEach(input => {
+            if (input.type === 'email' && input.value && !input.value.endsWith('.edu.in')) {
+                input.setCustomValidity("Email must end with .edu.in");
+            } else {
+                input.setCustomValidity('');
+            }
+
+            if (!input.checkValidity()) {
+                input.classList.add('is-invalid');
+                valid = false;
+            } else {
+                input.classList.remove('is-invalid');
+                input.classList.add('is-valid');
+            }
+        });
+
+        if (!valid) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+    });
+});
+</script>
+
+{% endblock %}

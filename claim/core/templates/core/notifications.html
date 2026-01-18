@@ -1,0 +1,34 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0 gradient-text">Notifications</h2>
+        <a href="{% url 'notifications_read_all' %}" class="btn btn-outline-primary btn-sm">Mark all as read</a>
+    </div>
+
+    {% if notifications %}
+        <ul class="list-group">
+            {% for n in notifications %}
+            <li class="list-group-item d-flex justify-content-between align-items-center {% if not n.is_read %}fw-bold{% endif %}">
+                <div>
+                    <div>{{ n.message }}</div>
+                    <small class="text-muted">{{ n.created_at|date:'M d, Y H:i' }}</small>
+                </div>
+                <div class="ms-3">
+                    {% if not n.is_read %}
+                    <a href="{% url 'notification_read' n.id %}" class="btn btn-sm btn-primary">Mark read</a>
+                    {% endif %}
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <div class="alert alert-info">No notifications yet.</div>
+    {% endif %}
+</div>
+{% endblock %}
+
+

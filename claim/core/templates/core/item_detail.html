@@ -1,0 +1,75 @@
+{% extends "core/base.html" %}
+
+{% block title %}Item Detail: {{ item.title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-lg border-0">
+            <div class="card-header {% if item.type == 'Lost' %}bg-danger{% else %}bg-success{% endif %} text-white fs-4 fw-bold">
+                {{ item.type }}: {{ item.title }}
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-5 mb-3">
+                        {% if item.image %}
+                            <img src="{{ item.image.url }}" class="img-fluid rounded shadow-sm" alt="Image of {{ item.title }}">
+                        {% else %}
+                            <div class="border text-center p-5 text-muted rounded bg-light">
+                                No Image Provided
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="col-md-7">
+                        <h4 class="mb-3">{{ item.description|truncatechars:150 }}</h4>
+
+                        <dl class="row">
+                            <dt class="col-sm-4 text-muted">Category:</dt>
+                            <dd class="col-sm-8 fw-bold">{{ item.category }}</dd>
+
+                            <dt class="col-sm-4 text-muted">Date:</dt>
+                            <dd class="col-sm-8">{{ item.date }}</dd>
+
+                            <dt class="col-sm-4 text-muted">Location:</dt>
+                            <dd class="col-sm-8">{{ item.location }}</dd>
+
+                            {% if item.user != request.user %}
+                            <dt class="col-sm-4 text-muted">Contact:</dt>
+                            <dd class="col-sm-8 text-primary fw-bold">{{ item.contact_email }}</dd>
+                            {% endif %}
+                            
+                            <dt class="col-sm-4 text-muted">Posted By:</dt>
+                            <dd class="col-sm-8">{{ item.user.username }}</dd>
+                        </dl>
+
+                        {% if item.user == request.user and not item.is_resolved %}
+                            <hr>
+                            <div class="alert alert-warning p-2 d-flex justify-content-between align-items-center">
+                                <strong>Action for Poster:</strong>
+                                <form method="POST" action="{% url 'mark_as_resolved' item.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-danger btn-sm">
+                                        Mark as Resolved & Delete
+                                    </button>
+                                </form>
+                            </div>
+                        {% elif item.is_resolved %}
+                            <div class="alert alert-info text-center">
+                                This item has been marked as resolved.
+                            </div>
+                        {% else %}
+                            <div class="d-flex gap-2 w-100 mt-3">
+                                <a href="{{ item.get_gmail_compose_url }}" target="_blank" class="btn btn-danger flex-fill">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-google me-2" viewBox="0 0 16 16"><path d="M15.545 6.558a9.4 9.4 0 0 1 .139 1.626c0 2.434-.87 4.492-2.384 5.885h.002C11.978 15.292 10.158 16 8 16A8 8 0 1 1 8 0a7.7 7.7 0 0 1 5.352 2.082l-2.284 2.284A4.35 4.35 0 0 0 8 3.166c-2.087 0-3.86 1.408-4.492 3.304a4.8 4.8 0 0 0 0 3.063h.003c.635 1.893 2.405 3.301 4.492 3.301 1.078 0 2.004-.276 2.722-.764h-.003a3.7 3.7 0 0 0 1.599-2.431H8v-3.08z"/></svg>
+                                    Contact via Gmail
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

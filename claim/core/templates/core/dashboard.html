@@ -1,0 +1,94 @@
+{% extends "core/base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-5">
+    <h2 class="gradient-text mb-0">Dashboard</h2>
+    <a href="{% url 'post_item' %}" class="btn btn-primary">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-plus-circle-fill me-2" viewBox="0 0 16 16"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M8.5 4.5a.5.5 0 0 0-1 0v3h-3a.5.5 0 0 0 0 1h3v3a.5.5 0 0 0 1 0v-3h3a.5.5 0 0 0 0-1h-3z"/></svg>
+        Post New Item
+    </a>
+</div>
+<div class="glass p-2 mb-4">
+    <p class="lead mb-2">Welcome, <span class="gradient-text">{{ user.username }}</span>!</p>
+</div>
+
+<form class="d-flex mb-4" method="GET" action="." role="search">
+    <input class="form-control me-2" type="search" 
+           placeholder="Search by name, category, or description..." 
+           aria-label="Search" name="q" 
+           value="{{ request.GET.q|default:'' }}">
+    <button class="btn btn-primary" type="submit">Search</button>
+</form>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card h-100 border-0 shadow">
+            <div class="card-header bg-danger text-white fw-bold">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-exclamation-triangle-fill me-2" viewBox="0 0 16 16"><path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.16 13.5A1.15 1.15 0 0 0 1.146 15h13.708a1.15 1.15 0 0 0 .986-1.5L8.982 1.566z"/></svg>
+                Recent Lost Items
+            </div>
+            <ul class="list-group list-group-flush">
+                {% for item in recent_lost %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="mb-0 fw-bold">{{ item.title }}</p>
+                            <small class="text-muted">{{ item.location }}</small><br>
+                            <small class="text-danger">{{ item.contact_email }}</small>
+                        </div>
+                        <div>
+                            <a href="{% url 'item_detail' item.id %}" class="btn btn-sm btn-outline-secondary me-2">View</a>
+                            <div class="btn-group" role="group">
+                                
+                                <a href="{{ item.get_gmail_compose_url }}" target="_blank" class="btn btn-sm btn-danger">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-google" viewBox="0 0 16 16"><path d="M15.545 6.558a9.4 9.4 0 0 1 .139 1.626c0 2.434-.87 4.492-2.384 5.885h.002C11.978 15.292 10.158 16 8 16A8 8 0 1 1 8 0a7.7 7.7 0 0 1 5.352 2.082l-2.284 2.284A4.35 4.35 0 0 0 8 3.166c-2.087 0-3.86 1.408-4.492 3.304a4.8 4.8 0 0 0 0 3.063h.003c.635 1.893 2.405 3.301 4.492 3.301 1.078 0 2.004-.276 2.722-.764h-.003a3.7 3.7 0 0 0 1.599-2.431H8v-3.08z"/></svg>
+                                </a>
+                            </div>
+                        </div>
+                    </li>
+                {% empty %}
+                    <li class="list-group-item text-center text-muted">No recent lost items reported.</li>
+                {% endfor %}
+                <li class="list-group-item text-center">
+                    <a href="{% url 'lost_items' %}" class="btn btn-outline-danger btn-sm w-50">View All Lost Items</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card h-100 border-0 shadow">
+            <div class="card-header bg-success text-white fw-bold">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-check-circle-fill me-2" viewBox="0 0 16 16"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/></svg>
+                Recent Found Items
+            </div>
+            <ul class="list-group list-group-flush">
+                {% for item in recent_found %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="mb-0 fw-bold">{{ item.title }}</p>
+                            <small class="text-muted">{{ item.location }}</small><br>
+                            <small class="text-success">{{ item.contact_email }}</small>
+                        </div>
+                        <div>
+                            <a href="{% url 'item_detail' item.id %}" class="btn btn-sm btn-outline-secondary me-2">View</a>
+                            <div class="btn-group" role="group">
+                                
+                                <a href="{{ item.get_gmail_compose_url }}" target="_blank" class="btn btn-sm btn-danger">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-google" viewBox="0 0 16 16"><path d="M15.545 6.558a9.4 9.4 0 0 1 .139 1.626c0 2.434-.87 4.492-2.384 5.885h.002C11.978 15.292 10.158 16 8 16A8 8 0 1 1 8 0a7.7 7.7 0 0 1 5.352 2.082l-2.284 2.284A4.35 4.35 0 0 0 8 3.166c-2.087 0-3.86 1.408-4.492 3.304a4.8 4.8 0 0 0 0 3.063h.003c.635 1.893 2.405 3.301 4.492 3.301 1.078 0 2.004-.276 2.722-.764h-.003a3.7 3.7 0 0 0 1.599-2.431H8v-3.08z"/></svg>
+                                </a>
+                            </div>
+                        </div>
+                    </li>
+                {% empty %}
+                    <li class="list-group-item text-center text-muted">No recent found items reported.</li>
+                {% endfor %}
+                <li class="list-group-item text-center">
+                    <a href="{% url 'found_items' %}" class="btn btn-outline-success btn-sm w-50">View All Found Items</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

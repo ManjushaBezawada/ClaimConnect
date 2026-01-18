@@ -1,0 +1,62 @@
+{% extends "core/base.html" %}
+
+{% block title %}Found Items{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+    <h2 class="text-success fw-light">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-check-circle-fill me-2" viewBox="0 0 16 16"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/></svg>
+        Found Items
+    </h2>
+    <a href="{% url 'post_item' %}" class="btn btn-success">Report Found Item</a>
+</div>
+
+<form class="d-flex mb-4" method="GET" action="." role="search">
+    <input class="form-control me-2" type="search" 
+           placeholder="Search by name, category, or description..." 
+           aria-label="Search" name="q" 
+           value="{{ request.GET.q|default:'' }}">
+    <button class="btn btn-primary" type="submit">Search</button>
+</form>
+
+<div class="row">
+    {% for item in items %}
+        <div class="col-lg-6 col-xl-4 mb-4">
+            <div class="card shadow-sm h-100 border-success">
+                <div class="card-body">
+                    <span class="badge bg-success float-end">{{ item.date|date:"Y-m-d" }}</span>
+                    <span class="badge bg-secondary mb-2">{{ item.category }}</span>
+                    
+                    <h5 class="card-title fw-bold text-truncate">{{ item.title }}</h5>
+                    
+                    <p class="card-text text-muted mb-3" style="height: 40px; overflow: hidden;">
+                        {{ item.description|truncatechars:100 }}
+                    </p>
+
+                    <ul class="list-unstyled small">
+                        <li>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="bi bi-geo-alt-fill me-1 text-muted" viewBox="0 0 16 16"><path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/></svg>
+                            **Location:** {{ item.location }}
+                        </li>
+                        <li class="text-success">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="bi bi-envelope-fill me-1" viewBox="0 0 16 16"><path d="M.05 3.555A2 2 0 0 1 2 2h12a2 2 0 0 1 1.95 1.555L8 8.414zM8 9.586l-7.95-5.861A2 2 0 0 0 2 14h12a2 2 0 0 0 1.95-1.555L8 9.586z"/></svg>
+                            {% if item.user != request.user %}**Contact:** {{ item.contact_email }}{% endif %}
+                        </li>
+                    </ul>
+
+                    <div class="d-flex justify-content-end mt-3">
+                        <a href="{% url 'item_detail' item.id %}" class="btn btn-sm btn-outline-secondary me-2">View Details</a>
+                        <div class="btn-group" role="group">
+                            <a href="{{ item.get_gmail_compose_url }}" target="_blank" class="btn btn-sm btn-danger">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="bi bi-google" viewBox="0 0 16 16"><path d="M15.545 6.558a9.4 9.4 0 0 1 .139 1.626c0 2.434-.87 4.492-2.384 5.885h.002C11.978 15.292 10.158 16 8 16A8 8 0 1 1 8 0a7.7 7.7 0 0 1 5.352 2.082l-2.284 2.284A4.35 4.35 0 0 0 8 3.166c-2.087 0-3.86 1.408-4.492 3.304a4.8 4.4 0 0 0 0 3.063h.003c.635 1.893 2.405 3.301 4.492 3.301 1.078 0 2.004-.276 2.722-.764h-.003a3.7 3.7 0 0 0 1.599-2.431H8v-3.08z"/></svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <p class="text-center text-muted w-100 mt-4">No found items have been reported yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}

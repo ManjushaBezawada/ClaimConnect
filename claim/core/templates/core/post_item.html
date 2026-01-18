@@ -1,0 +1,68 @@
+{% extends "core/base.html" %}
+
+{% block title %}Post Item{% endblock %}
+
+{% block content %}
+<div class="card shadow border-0" style="max-width: 800px; margin: 0 auto;">
+    <div class="card-header bg-primary text-white fw-bold fs-5">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-plus-circle-fill me-2" viewBox="0 0 16 16"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M8.5 4.5a.5.5 0 0 0-1 0v3h-3a.5.5 0 0 0 0 1h3v3a.5.5 0 0 0 1 0v-3h3a.5.5 0 0 0 0-1h-3z"/></svg>
+        Post Lost/Found Item
+    </div>
+    <div class="card-body p-4">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="row mb-3">
+                <div class="col-md-7">
+                    <label class="form-label">Title</label>
+                    {{ form.title }}
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label">Type</label>
+                    {{ form.type }}
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Description</label>
+                {{ form.description }}
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Category</label>
+                    {{ form.category }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Date</label>
+                    {{ form.date }}
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Location</label>
+                {{ form.location }}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Contact Information</label>
+                {{ form.contact_email }}
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">{{ form.image.label }}</label>
+                {{ form.image }}
+                <small class="form-text text-muted">{{ form.image.help_text }}</small>
+            </div>
+
+            <div class="d-flex justify-content-end">
+                <a href="{% url 'dashboard' %}" class="btn btn-secondary me-2">Cancel</a>
+                <button type="submit" class="btn btn-primary px-4 py-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-box-arrow-in-up me-2" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M3.5 10a.5.5 0 0 1-.5-.5v-8a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 .5.5v2a.5.5 0 0 0 1 0v-2A1.5 1.5 0 0 0 12.5 0h-9A1.5 1.5 0 0 0 2 1.5v8A1.5 1.5 0 0 0 3.5 11h9a1.5 1.5 0 0 0 1.5-1.5v-2a.5.5 0 0 0-1 0v2a.5.5 0 0 1-.5.5z"/><path fill-rule="evenodd" d="M8 7.5a.5.5 0 0 1 .5.5v5.793l2.146-2.147a.5.5 0 0 1 .708.708l-3 3a.5.5 0 0 1-.708 0l-3-3a.5.5 0 1 1 .708-.708L7.5 13.293V8a.5.5 0 0 1 .5-.5z"/></svg>
+                    Post Item
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
